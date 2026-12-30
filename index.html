@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MiTaFlow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MiTaFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="sidebar">
+    <div class="brand"><span class="brand-mark">✳</span><h1>MiTaFlow</h1></div>
+    <div class="side-label">MENU UTAMA</div>
+    <nav id="menu" aria-label="Navigasi utama"></nav>
+    <div class="sidebar-bottom">
+      <div class="theme-row"><span>Mode gelap</span><button id="gelap" class="theme-toggle" title="Mode gelap" aria-label="Mode gelap"><span></span></button></div>
+      <div class="profile-row"><div class="avatar">M</div><div><b>Ruang Keuangan</b><small>Pengaturan MiTaFlow</small></div><button id="openSettings" class="profile-gear" type="button" aria-label="Buka pengaturan">⚙</button></div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="topbar"><div><div class="eyebrow">PENGELOLAAN KEUANGAN</div><h2 id="pageTitle">Beranda</h2></div><div class="top-actions"><span class="today-pill" id="todayLabel">Ringkasan keuangan</span><button id="installApp" class="install-button" type="button" hidden>＋ Instal aplikasi</button><button id="mata" class="icon-button" title="Sembunyikan saldo" aria-label="Sembunyikan saldo">◉</button></div></div>
+    <div class="content-grid">
+      <div class="kolom">
+        <section class="welcome-strip" id="welcomePanel"><div><span class="welcome-kicker">SELAMAT DATANG DI MITAFLOW</span><h3>Atur aliran uangmu dengan lebih mudah.</h3><p>Pantau pemasukan, pengeluaran, dan tujuan keuanganmu dalam satu tempat.</p></div><div class="welcome-symbol">✳</div></section>
+        <section class="summary-card" id="ringkas"></section>
+        <section class="quick-card" id="quickPanel"><div class="section-heading"><div><span class="section-kicker">AKSES CEPAT</span><h3>Kelola keuangan</h3></div></div><div class="quick-links" id="quickLinks"></div></section>
+        <section class="transactions-card" id="transactionPanel"><div class="section-heading"><div><span class="section-kicker">AKTIVITAS TERBARU</span><h3 id="listHeading">Transaksi terbaru</h3></div><span class="subtle-note">Berdasarkan bulan terpilih</span></div><div id="isi"></div></section>
+        <form id="chat" class="entry-card">
+          <div class="entry-icon">＋</div><div class="entry-content"><label for="teks">Catat transaksi baru</label><input id="teks" placeholder="Contoh: kopi 25k gopay" autocomplete="off"></div><button class="primary-button">Catat transaksi <span>↗</span></button>
+          <div id="chip" hidden aria-live="polite">
+            <input id="nominal" type="number" min="1" step="1" aria-label="Nominal transaksi" title="Nominal transaksi">
+            <select id="kategori" aria-label="Kategori transaksi"></select>
+            <select id="rekening" aria-label="Rekening atau metode pembayaran">
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+            </select>
+            <small id="deteksiInfo">Hasil deteksi otomatis · periksa sebelum simpan</small>
+          </div>
+        </form>
+      </div>
+      <aside class="right-column" id="rightColumn"><section class="month-card"><label for="bulan">Periode laporan</label><input type="month" id="bulan" aria-label="Bulan"></section><section class="side-note"><div class="note-icon">✦</div><h3>Konsisten mencatat</h3><p>Catat transaksi kecil maupun besar agar kondisi keuanganmu lebih mudah dipahami.</p></section></aside>
+    </div>
+    <footer>MiTaFlow · Kelola keuangan dengan lebih terarah.</footer>
+  </main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/pages/home.js"></script>
+<script src="js/pages/transaksi.js"></script>
+<script src="js/pages/budget.js"></script>
+<script src="js/pages/tabungan.js"></script>
+<script src="js/pages/rekening.js"></script>
+<script src="js/pages/hutang.js"></script>
+<script src="js/pages/tagihan.js"></script>
+<script src="js/pages/report.js"></script>
+<script src="js/pages/pengaturan.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* TABUNGAN — saldo terkumpul dan milestone setiap tujuan. */
+window.MiTaPages=window.MiTaPages||{};
+window.MiTaPages.tabungan=function(){
+ const M=MiTa,isi=$('isi');isi.replaceChildren();
+ const terkumpul=db.tabungan.reduce((s,g)=>s+Number(g.ada||0),0),target=db.tabungan.reduce((s,g)=>s+Number(g.target||0),0);
+ const head=el('div','','saving-head');head.append(el('small',`Saldo ditabung · ${db.tabungan.length} target`),el('b',M.rupiah(terkumpul),'saving-total'),el('p',`${M.rupiah(target)} total target`));
+ const add=tombol('+ Tambah target',()=>document.getElementById('newSavingName')?.focus(),'dark-button');head.append(add);isi.append(head);
+ const chart=el('div','','saving-chart');chart.innerHTML='<div class="chart-line"></div><div class="chart-caption"><span>Awal</span><span>Progres tabungan</span><span>Sekarang</span></div>';isi.append(chart);
+ const sh=el('div','','section-heading page-section-head');sh.append(el('h3','Target tabungan'),el('span',`${db.tabungan.length} target`));isi.append(sh);
+ const list=el('div','','saving-list');
+ db.tabungan.forEach(g=>{
+  const pct=g.target?Math.min(100,Math.round(g.ada/g.target*100)):0,row=el('div','','saving-row');
+  row.append(el('div','◎','saving-icon'));const body=el('div','','saving-main');body.append(el('b',g.nama),el('small',`${M.rupiah(g.ada)} terkumpul dari ${M.rupiah(g.target)}`));
+  const track=el('div','','saving-track');track.append(el('span'));track.firstChild.style.width=pct+'%';body.append(track,el('small',pct+'% tercapai'));
+  const actions=el('div','','saving-actions');const inp=el('input');inp.type='number';inp.min=1;inp.placeholder='Setor Rp';const pay=tombol('Setor',()=>{const n=Number(inp.value);if(n>0){g.ada=Number(g.ada||0)+n;M.refresh();}},'mini-dark');
+  actions.append(inp,pay,M.hapus(db.tabungan,g));row.append(body,actions);list.append(row);
+ });
+ if(!db.tabungan.length)list.append(el('p','Belum ada target tabungan. Buat target pertamamu.'));
+ isi.append(list);
+ const form=el('form','','inline-create');const name=el('input');name.id='newSavingName';name.placeholder='Nama target, misalnya Dana darurat';name.required=true;
+ const amount=el('input');amount.type='number';amount.min=1;amount.placeholder='Target (Rp)';amount.required=true;
+ const btn=el('button','+ Tambah milestone');btn.type='submit';form.append(name,amount,btn);
+ form.onsubmit=e=>{e.preventDefault();db.tabungan.push({nama:name.value.trim(),target:Number(amount.value),ada:0});M.refresh();};isi.append(form);
+ window.MiTa.showPageMode('tabungan');
+};
