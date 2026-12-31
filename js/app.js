@@ -13,7 +13,7 @@ window.MiTa.navigate = nama => {
     const pin = prompt('Masukkan PIN MiTaFlow untuk membuka Pengaturan:');
     if (pin !== db.pengaturan.pinHash) { if (pin !== null) alert('PIN tidak sesuai.'); return; }
   }
-  tabAktif = nama; window.MiTa.renderCurrent();
+  tabAktif = nama; closeMobileDrawer(); window.MiTa.renderCurrent();
 };
 window.MiTa.showPageMode = mode => {
   const home = mode === 'home';
@@ -45,6 +45,34 @@ window.MiTa.renderCurrent = () => {
   }
   simpan();
 };
+
+function openMobileDrawer() {
+  const sidebar = $('appSidebar'), backdrop = $('drawerBackdrop'), trigger = $('mobileMenuToggle');
+  if (!sidebar || !backdrop || !trigger) return;
+  sidebar.classList.add('drawer-open');
+  backdrop.hidden = false;
+  document.body.classList.add('drawer-visible');
+  trigger.setAttribute('aria-expanded', 'true');
+  trigger.setAttribute('aria-label', 'Tutup menu navigasi');
+}
+function closeMobileDrawer() {
+  const sidebar = $('appSidebar'), backdrop = $('drawerBackdrop'), trigger = $('mobileMenuToggle');
+  if (!sidebar || !backdrop || !trigger) return;
+  sidebar.classList.remove('drawer-open');
+  backdrop.hidden = true;
+  document.body.classList.remove('drawer-visible');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-label', 'Buka menu navigasi');
+}
+$('mobileMenuToggle').onclick = () => {
+  const sidebar = $('appSidebar');
+  if (sidebar?.classList.contains('drawer-open')) closeMobileDrawer();
+  else openMobileDrawer();
+};
+$('drawerBackdrop').onclick = closeMobileDrawer;
+$('mobileDrawerClose').onclick = closeMobileDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileDrawer(); });
+window.addEventListener('resize', () => { if (window.innerWidth > 720) closeMobileDrawer(); });
 
 function refreshDraft() {
   draf = baca($('teks').value);

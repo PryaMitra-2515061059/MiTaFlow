@@ -616,3 +616,45 @@ body{line-height:1.6}
 .budget-category-form select,.budget-category-form input{width:100%;min-width:0;border:1px solid #e2e6e8;border-radius:11px;background:#fff;padding:12px;color:#27333b;font:inherit}
 .budget-empty{padding:18px;color:#818b91}
 @media(max-width:640px){.budget-category-card{align-items:flex-start}.budget-category-actions{flex-direction:column;align-items:flex-end}.budget-category-form{grid-template-columns:1fr}.budget-category-form .form-title{grid-column:auto}}
+
+
+/* MOBILE DRAWER NAVIGATION — inspired by the supplied Money Journal reference */
+.topbar-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.mobile-menu-toggle,.mobile-drawer-close{display:none}
+.mobile-drawer-backdrop[hidden]{display:none}
+.mobile-drawer-backdrop{position:fixed;inset:0;background:rgba(19,27,31,.42);backdrop-filter:blur(2px);z-index:90}
+@media(max-width:720px){
+  .topbar-heading{gap:11px}
+  .mobile-menu-toggle{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,35,.05)}
+  .sidebar{
+    position:fixed!important;z-index:100;left:0;top:0;bottom:0;width:min(82vw,310px)!important;
+    height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))!important;
+    background:var(--surface)!important;border-right:1px solid var(--line);
+    box-shadow:18px 0 48px rgba(20,30,35,.16);
+    transform:translateX(-105%);transition:transform .26s cubic-bezier(.2,.75,.25,1);
+    display:flex!important;flex-direction:column;gap:0;
+    visibility:hidden;pointer-events:none;
+  }
+  .sidebar.drawer-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+  .sidebar .brand{display:flex;align-items:center;gap:10px;padding:2px 4px 22px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .sidebar .brand h1{font-size:19px;letter-spacing:-.5px}
+  .mobile-drawer-close{display:grid;place-items:center;margin-left:auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-soft);color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+  .sidebar .side-label{padding:12px 8px 8px;font-size:10px;letter-spacing:1.1px;color:var(--muted)}
+  .sidebar nav{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%;overflow:visible!important;white-space:normal!important;padding:0 0 14px!important}
+  .sidebar nav button{display:flex!important;align-items:center;justify-content:flex-start;width:100%;min-height:46px;padding:10px 13px!important;gap:12px;border-radius:12px!important;text-align:left;font-size:14px}
+  .sidebar nav button::before{width:22px;min-width:22px;text-align:center;font-size:17px}
+  .sidebar nav button.aktif{background:var(--accent-soft)!important;color:var(--accent-dark)!important;font-weight:700}
+  .sidebar .sidebar-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+  .sidebar .theme-row{padding:2px 5px 10px}
+  .sidebar .profile-row{padding:12px 4px 2px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .sidebar .profile-row>div:nth-child(2){min-width:0;flex:1}
+  .sidebar .profile-row small{display:block}
+  .sidebar .profile-gear{width:36px;height:36px;flex:0 0 36px}
+  body.drawer-visible{overflow:hidden}
+  body.drawer-visible .main-area{pointer-events:none}
+}
+@media(min-width:721px){
+  .mobile-drawer-backdrop{display:none!important}
+  .mobile-menu-toggle,.mobile-drawer-close{display:none!important}
+}

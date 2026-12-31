@@ -18,9 +18,10 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="mobile-drawer-backdrop" id="drawerBackdrop" hidden></div>
 <div class="app-shell">
-  <header class="sidebar">
-    <div class="brand"><span class="brand-mark">✳</span><h1>MiTaFlow</h1></div>
+  <header class="sidebar" id="appSidebar">
+    <div class="brand"><span class="brand-mark">✳</span><h1>MiTaFlow</h1><button id="mobileDrawerClose" class="mobile-drawer-close" type="button" aria-label="Tutup menu">×</button></div>
     <div class="side-label">MENU UTAMA</div>
     <nav id="menu" aria-label="Navigasi utama"></nav>
     <div class="sidebar-bottom">
@@ -30,7 +31,7 @@
   </header>
 
   <main class="main-area">
-    <div class="topbar"><div><div class="eyebrow">PENGELOLAAN KEUANGAN</div><h2 id="pageTitle">Beranda</h2></div><div class="top-actions"><span class="today-pill" id="todayLabel">Ringkasan keuangan</span><button id="installApp" class="install-button" type="button" hidden>＋ Instal aplikasi</button><button id="mata" class="icon-button" title="Sembunyikan saldo" aria-label="Sembunyikan saldo">◉</button></div></div>
+    <div class="topbar"><div class="topbar-heading"><button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">☰</button><div><div class="eyebrow">PENGELOLAAN KEUANGAN</div><h2 id="pageTitle">Beranda</h2></div></div><div class="top-actions"><span class="today-pill" id="todayLabel">Ringkasan keuangan</span><button id="installApp" class="install-button" type="button" hidden>＋ Instal aplikasi</button><button id="mata" class="icon-button" title="Sembunyikan saldo" aria-label="Sembunyikan saldo">◉</button></div></div>
     <div class="content-grid">
       <div class="kolom">
         <section class="welcome-strip" id="welcomePanel"><div><span class="welcome-kicker">SELAMAT DATANG DI MITAFLOW</span><h3>Atur aliran uangmu dengan lebih mudah.</h3><p>Pantau pemasukan, pengeluaran, dan tujuan keuanganmu dalam satu tempat.</p></div><div class="welcome-symbol">✳</div></section>
