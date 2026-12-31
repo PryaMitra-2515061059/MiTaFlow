@@ -33,57 +33,52 @@ window.MiTaPages.pengaturan=function(){
   const input=el('input');input.type='file';input.accept=accept;input.hidden=true;
   input.onchange=async()=>{const f=input.files?.[0];if(f)await callback(f);};document.body.append(input);input.click();input.remove();
  }
- const akun=section('Akun','Nama dan identitas yang ditampilkan di bagian bawah menu');
- const profile=el('div','','settings-profile');
- const avatar=el('button','','settings-avatar settings-avatar-button');
- avatar.type='button';
+ const akun=section('Akun','Kelola foto profil dan nama akun. Simpan perubahan setelah selesai.');
+ let pendingPhoto=cfg.fotoProfil||'';
+ const accountBox=el('div','','settings-account-editor');
+ const photoRow=el('div','','settings-account-photo-row');
+ const avatar=el('div','','settings-avatar settings-avatar-preview');
  function paintAvatar(){
   avatar.replaceChildren();
-  if(cfg.fotoProfil){const img=el('img');img.src=cfg.fotoProfil;img.alt='Foto profil';avatar.append(img);}
-  else avatar.textContent=(cfg.namaAkun||'R').trim().charAt(0).toUpperCase();
+  if(pendingPhoto){const img=el('img');img.src=pendingPhoto;img.alt='Pratinjau foto profil';avatar.append(img);}
+  else avatar.textContent=(name.value||cfg.namaAkun||'R').trim().charAt(0).toUpperCase();
  }
- paintAvatar();
- avatar.title='Ubah foto profil';
- avatar.onclick=()=>fileInput('image/*',async f=>{
-  if(!f.type.startsWith('image/'))return;
+ const profileBody=el('div','','settings-account-photo-actions');
+ profileBody.append(el('b','Foto profil'),el('small','Pilih foto yang ingin digunakan pada menu akun.'));
+ const photoActions=el('div','','settings-account-actions');
+ const uploadPhoto=tombol('Unggah foto',()=>fileInput('image/*',f=>{
+  if(!f.type.startsWith('image/')){alert('Pilih file gambar yang valid.');return;}
   if(f.size>2*1024*1024){alert('Ukuran foto maksimal 2 MB.');return;}
-  const reader=new FileReader();reader.onload=()=>{cfg.fotoProfil=reader.result;paintAvatar();const side=document.querySelector('.profile-row .avatar');if(side){side.replaceChildren();const img=el('img');img.src=cfg.fotoProfil;img.alt='Foto profil';side.append(img);}save();};reader.readAsDataURL(f);
- });
- const profileBody=el('div','','settings-profile-body');
- const nameLabel=el('label','Nama akun');const name=el('input');name.value=cfg.namaAkun;name.placeholder='Nama kamu';
- nameLabel.append(name);profileBody.append(nameLabel);
- function syncAccountName(){
+  const reader=new FileReader();reader.onload=()=>{pendingPhoto=String(reader.result||'');paintAvatar();};reader.readAsDataURL(f);
+ }));
+ uploadPhoto.classList.add('settings-account-action');
+ const removePhoto=tombol('Hapus foto',()=>{pendingPhoto='';paintAvatar();});
+ removePhoto.classList.add('settings-account-action','secondary');
+ photoActions.append(uploadPhoto,removePhoto);profileBody.append(photoActions);
+ photoRow.append(avatar,profileBody);accountBox.append(photoRow);
+ const nameBlock=el('div','','settings-account-name');
+ const nameLabel=el('label','Nama akun');const name=el('input');name.type='text';name.value=cfg.namaAkun||'';name.placeholder='Masukkan nama akun';name.maxLength=60;
+ nameLabel.append(name);nameBlock.append(nameLabel);accountBox.append(nameBlock);
+ name.addEventListener('input',()=>{if(!pendingPhoto)paintAvatar();});
+ const saveAccount=tombol('Simpan perubahan',()=>{
   const value=name.value.trim();
-  if(!value){
-   name.setCustomValidity('Nama akun tidak boleh kosong.');
-   name.reportValidity();
-   return false;
-  }
+  if(!value){name.setCustomValidity('Nama akun tidak boleh kosong.');name.reportValidity();return;}
   name.setCustomValidity('');
   cfg.namaAkun=value;
-  // Simpan langsung ke LocalStorage tanpa membangun ulang form yang sedang diedit.
+  if(pendingPhoto)cfg.fotoProfil=pendingPhoto;else delete cfg.fotoProfil;
   simpan();
   const label=document.querySelector('.profile-row b');
   const mark=document.querySelector('.profile-row .avatar');
-  if(label) label.textContent=value;
-  if(mark && !cfg.fotoProfil) mark.textContent=value.charAt(0).toUpperCase();
-  if(!cfg.fotoProfil) paintAvatar();
-  return true;
- }
- const saveName=tombol('Simpan nama',()=>{
-  if(syncAccountName()) alert('Nama akun berhasil disimpan.');
+  if(label)label.textContent=value;
+  if(mark){mark.replaceChildren();if(cfg.fotoProfil){const img=el('img');img.src=cfg.fotoProfil;img.alt='Foto profil';mark.append(img);}else mark.textContent=value.charAt(0).toUpperCase();}
+  alert('Perubahan akun berhasil disimpan.');
  });
- // Perubahan nama juga disimpan saat pengguna menekan Enter atau berpindah dari kolom.
- name.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){e.preventDefault();saveName.click();}
- });
- name.addEventListener('change',syncAccountName);
- name.addEventListener('blur',()=>{
-  if(name.value.trim() && name.value.trim()!==cfg.namaAkun) syncAccountName();
- });
- profile.append(avatar,profileBody,saveName);akun.append(profile);
- const demo=el('div','','settings-inline-note');demo.append(el('b','Versi MiTaFlow'),el('small','Data tersimpan secara lokal di perangkat ini. Buat backup secara berkala agar data tetap aman.'));akun.append(demo);
-
+ saveAccount.classList.add('settings-account-save');
+ accountBox.append(saveAccount);akun.append(accountBox);
+ const demo=el('div','','settings-inline-note settings-version-note');
+ const version=el('span','v1.0','settings-version');
+ demo.append(el('b','Versi MiTaFlow'),version,el('small','Data tersimpan secara lokal di perangkat ini. Buat backup secara berkala agar data tetap aman.'));
+ akun.append(demo);
  const finance=section('Keuangan','Memengaruhi format dan periode pencatatan');
  row(finance,'Mata uang utama','Semua total ditampilkan dalam mata uang ini',cfg.mataUang+' — '+({IDR:'Rupiah',USD:'US Dollar',SGD:'Dollar Singapura'}[cfg.mataUang]||''),()=>{
   const v=prompt('Pilih kode mata uang: IDR, USD, atau SGD',cfg.mataUang);if(!v)return;

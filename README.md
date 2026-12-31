@@ -100,32 +100,38 @@ Aplikasi ini mengutamakan kemudahan penggunaan, tampilan yang intuitif, dan peng
 
 ```text
 MiTaFlow-Web/
-│
+├── README.md
 ├── index.html
+├── manifest.json
+├── sw.js
 │
 ├── css/
 │   └── style.css
 │
-├── js/
-│   ├── app.js
-│   ├── data.js
-│   ├── shared.js
-│   │
-│   └── pages/
-│       ├── home.js
-│       ├── transaksi.js
-│       ├── budget.js
-│       ├── tabungan.js
-│       ├── rekening.js
-│       ├── hutang.js
-│       ├── tagihan.js
-│       ├── report.js
-│       └── pengaturan.js
+├── icons/
+│   ├── favicon.png
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── mitaflow-logo.png
 │
-└── README.md
+└── js/
+    ├── app.js
+    ├── data.js
+    ├── shared.js
+    ├── pwa.js
+    │
+    └── pages/
+        ├── home.js
+        ├── transaksi.js
+        ├── budget.js
+        ├── tabungan.js
+        ├── rekening.js
+        ├── hutang.js
+        ├── tagihan.js
+        ├── report.js
+        └── pengaturan.js
 ```
-
-*Catatan: Struktur di atas merupakan gambaran modul utama. Sesuaikan dengan struktur aktual repository apabila terdapat file atau folder tambahan.*
 
 ## Instalasi dan Menjalankan Project
 
@@ -213,6 +219,8 @@ MiTaFlow dikembangkan dengan tujuan:
 ## Pengembang
 
 **MiTaFlow - Personal Finance Management**
+
+- Prya Mitra
 
 Repository: [PryaMitra-2515061059/MiTaFlow](https://github.com/PryaMitra-2515061059/MiTaFlow)
 
