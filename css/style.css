@@ -667,3 +667,45 @@ body{line-height:1.6}
 @media(max-width:760px){
   .brand-logo{width:32px;height:32px;flex-basis:32px}
 }
+
+/* Tabungan: form milestone, setoran, dan riwayat yang responsif. */
+/* Tombol Setor mengikuti palet tema MiTaFlow pada tema terang maupun gelap. */
+.saving-deposit-form button{
+  appearance:none;
+  border:1px solid var(--accent, #56836d);
+  border-radius:999px;
+  background:var(--accent, #56836d);
+  color:#fff;
+  min-height:40px;
+  padding:0 18px;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.saving-deposit-form button:hover{
+  background:var(--accent-dark, #416b55);
+  border-color:var(--accent-dark, #416b55);
+  box-shadow:0 3px 10px color-mix(in srgb, var(--accent, #56836d) 22%, transparent);
+}
+.saving-deposit-form button:active{transform:translateY(1px)}
+.saving-deposit-form button:focus-visible{outline:2px solid var(--accent, #56836d);outline-offset:3px}
+.gelap .saving-deposit-form button{background:var(--accent);border-color:var(--accent);color:#10201a}
+.gelap .saving-deposit-form button:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.saving-rebuild-card{align-items:flex-start}
+.saving-rebuild-card>.saving-main{width:100%;gap:9px}
+.saving-subheading{margin-top:8px;font-size:12px}
+.saving-milestones{display:grid;gap:7px}
+.saving-milestone-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line,#e2e5e8);border-radius:9px;font-size:12px}
+.saving-milestone-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.saving-milestone-item input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#56836d}
+.milestone-done{text-decoration:line-through;opacity:.65}
+.saving-deposit-form,.saving-milestone-form{display:flex;flex-wrap:wrap;gap:7px}
+.saving-deposit-form input{flex:1;min-width:110px}
+.saving-history{font-size:11px;color:var(--muted,#77818a);margin-top:8px}
+.saving-history summary{cursor:pointer;font-weight:700;color:var(--text,#333)}
+.saving-history>div{padding:6px 0;border-bottom:1px solid var(--line,#e2e5e8)}
+.saving-rebuild-card .mini-button{padding:7px 10px;border:1px solid var(--line,#e2e5e8);border-radius:8px;background:transparent;color:inherit;font-size:11px}
+@media(max-width:600px){.saving-rebuild-card{display:flex;flex-wrap:wrap}.saving-rebuild-card>.saving-main{min-width:0}.saving-milestone-form input{width:100%;flex:1 1 100%}.saving-deposit-form button,.saving-milestone-form button{flex:0 0 auto}}

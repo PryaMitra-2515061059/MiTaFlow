@@ -1,36 +1,141 @@
-/* TABUNGAN — saldo terkumpul dan milestone setiap tujuan. */
-window.MiTaPages=window.MiTaPages||{};
-window.MiTaPages.tabungan=function(){
- const M=MiTa,isi=$('isi');isi.replaceChildren();
- const terkumpul=db.tabungan.reduce((s,g)=>s+Number(g.ada||0),0),target=db.tabungan.reduce((s,g)=>s+Number(g.target||0),0);
- const head=el('div','','saving-head');head.append(el('small',`Saldo ditabung · ${db.tabungan.length} target`),el('b',M.rupiah(terkumpul),'saving-total'),el('p',`${M.rupiah(target)} total target`));
- const add=tombol('+ Tambah target',()=>document.getElementById('newSavingName')?.focus(),'dark-button');head.append(add);isi.append(head);
- const chart=el('div','','saving-chart');
- const deposits=db.tabungan.flatMap(g=>(Array.isArray(g.riwayatSetor)?g.riwayatSetor:[]).map(r=>({tanggal:r.tanggal||'',jumlah:Number(r.jumlah||0)}))).filter(r=>r.jumlah>0).sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal));
- if(deposits.length){
-  let running=0;const values=[0,...deposits.map(r=>(running+=r.jumlah))],max=Math.max(...values,1),w=900,h=145,pad=12;
-  const pts=values.map((v,i)=>`${pad+i*(w-2*pad)/(values.length-1)},${h-25-(v/max)*(h-42)}`),area=`${pad},${h-25} ${pts.join(' ')} ${w-pad},${h-25}`;
-  const fmtDate=v=>M.formatTanggal(v,{day:'numeric',month:'short'})||'Setoran';
-  chart.innerHTML=`<svg class="saving-flow-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Grafik perkembangan setoran tabungan"><defs><linearGradient id="savingFlowFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#56836d" stop-opacity=".22"/><stop offset="100%" stop-color="#56836d" stop-opacity="0"/></linearGradient></defs><polygon points="${area}" fill="url(#savingFlowFill)"/><polyline points="${pts.join(' ')}" fill="none" stroke="#56836d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${pts.slice(1).map(pt=>{const [x,y]=pt.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#56836d" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;}).join('')}</svg><div class="chart-caption"><span>Awal</span><span>${fmtDate(deposits[0].tanggal)}</span><span>${fmtDate(deposits[deposits.length-1].tanggal)}</span></div>`;
- }else{
-  chart.classList.add('saving-chart-empty');
-  chart.innerHTML='<div class="saving-empty-state"><span>◎</span><b>Belum ada setoran</b><small>Grafik akan terbentuk setelah kamu mulai menabung.</small></div>';
- }
- isi.append(chart);
- const sh=el('div','','section-heading page-section-head');sh.append(el('h3','Target tabungan'),el('span',`${db.tabungan.length} target`));isi.append(sh);
- const list=el('div','','saving-list');
- db.tabungan.forEach(g=>{
-  const pct=g.target?Math.min(100,Math.round(g.ada/g.target*100)):0,row=el('div','','saving-row');
-  row.append(el('div','◎','saving-icon'));const body=el('div','','saving-main');body.append(el('b',g.nama),el('small',`${M.rupiah(g.ada)} terkumpul dari ${M.rupiah(g.target)}`));
-  const track=el('div','','saving-track');track.append(el('span'));track.firstChild.style.width=pct+'%';body.append(track,el('small',pct+'% tercapai'));
-  const actions=el('div','','saving-actions');const inp=el('input');inp.type='number';inp.min=1;inp.placeholder='Setor Rp';const pay=tombol('Setor',()=>{const n=Number(inp.value);if(n>0){g.ada=Number(g.ada||0)+n;g.riwayatSetor=Array.isArray(g.riwayatSetor)?g.riwayatSetor:[];g.riwayatSetor.push({tanggal:M.hariIni(),jam:M.jamSekarang(),dibuatPada:M.waktuSekarang(),jumlah:n});M.refresh();}},'mini-dark');
-  actions.append(inp,pay,M.hapus(db.tabungan,g));row.append(body,actions);list.append(row);
- });
- if(!db.tabungan.length)list.append(el('p','Belum ada target tabungan. Buat target pertamamu.'));
- isi.append(list);
- const form=el('form','','inline-create');const name=el('input');name.id='newSavingName';name.placeholder='Nama target, misalnya Dana darurat';name.required=true;
- const amount=el('input');amount.type='number';amount.min=1;amount.placeholder='Target (Rp)';amount.required=true;
- const btn=el('button','+ Tambah milestone');btn.type='submit';form.append(name,amount,btn);
- form.onsubmit=e=>{e.preventDefault();db.tabungan.push({nama:name.value.trim(),target:Number(amount.value),ada:0,dibuatPada:M.waktuSekarang(),tanggalDibuat:M.hariIni()});M.refresh();};isi.append(form);
- window.MiTa.showPageMode('tabungan');
+/* TABUNGAN MiTaFlow — target, setoran, dan milestone dengan penyimpanan eksplisit. */
+window.MiTaPages = window.MiTaPages || {};
+window.MiTaPages.tabungan = function () {
+  const M = window.MiTa;
+  const isi = document.getElementById('isi');
+  if (!M || !isi) return;
+  isi.replaceChildren();
+
+  // Normalisasi data lama tanpa menghapus riwayat yang sudah tersimpan.
+  if (!Array.isArray(db.tabungan)) db.tabungan = [];
+  db.tabungan.forEach((g, index) => {
+    g.id ||= `saving-${index}-${Date.now()}`;
+    g.nama = String(g.nama || 'Target tabungan');
+    g.target = Math.max(0, Number(g.target) || 0);
+    g.ada = Math.max(0, Number(g.ada) || 0);
+    if (!Array.isArray(g.riwayatSetor)) g.riwayatSetor = [];
+    if (!Array.isArray(g.milestone)) {
+      g.milestone = Array.isArray(g.milestones) ? g.milestones : [];
+    }
+    g.milestone = g.milestone.map((m, i) => ({
+      id: m.id || `${g.id}-milestone-${i}`,
+      nama: String(m.nama || m.judul || m.name || `Milestone ${i + 1}`),
+      nominal: Math.max(0, Number(m.nominal ?? m.jumlah ?? m.target) || 0),
+      selesai: Boolean(m.selesai ?? m.done ?? m.completed)
+    }));
+  });
+
+  function persist() {
+    try {
+      localStorage.setItem('catatDuit', JSON.stringify(db));
+      return true;
+    } catch (err) {
+      console.error('Gagal menyimpan data tabungan:', err);
+      alert('Data belum berhasil disimpan. Periksa ruang penyimpanan browser dan coba lagi.');
+      return false;
+    }
+  }
+  function refresh() {
+    if (!persist()) return;
+    M.renderCurrent();
+  }
+  function inputNumber(placeholder) {
+    const input = document.createElement('input');
+    input.type = 'number'; input.min = '1'; input.step = '1';
+    input.inputMode = 'numeric'; input.placeholder = placeholder; input.required = true;
+    return input;
+  }
+  function makeForm(fields, label, handler, className = 'inline-create') {
+    const form = document.createElement('form'); form.className = className;
+    fields.forEach(f => form.append(f));
+    const button = document.createElement('button'); button.type = 'submit'; button.textContent = label;
+    form.append(button);
+    form.addEventListener('submit', event => { event.preventDefault(); handler(); });
+    return form;
+  }
+  const totalAda = db.tabungan.reduce((sum, g) => sum + g.ada, 0);
+  const totalTarget = db.tabungan.reduce((sum, g) => sum + g.target, 0);
+  const head = el('div', '', 'saving-head');
+  head.append(el('small', `Saldo ditabung · ${db.tabungan.length} target`));
+  head.append(el('b', M.rupiah(totalAda), 'saving-total'));
+  head.append(el('p', `${M.rupiah(totalTarget)} total target`));
+  isi.append(head);
+
+  const targetName = document.createElement('input');
+  targetName.placeholder = 'Nama target, misalnya Dana darurat'; targetName.required = true;
+  const targetAmount = inputNumber('Nominal target (Rp)');
+  isi.append(makeForm([targetName, targetAmount], '+ Tambah target', () => {
+    const nama = targetName.value.trim(), target = Number(targetAmount.value);
+    if (!nama || !Number.isFinite(target) || target <= 0) return alert('Isi nama dan nominal target yang valid.');
+    db.tabungan.push({ id: `saving-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, nama, target, ada: 0, riwayatSetor: [], milestone: [], dibuatPada: new Date().toISOString() });
+    refresh();
+  }));
+
+  const heading = el('div', '', 'section-heading page-section-head');
+  heading.append(el('h3', 'Target tabungan'), el('span', `${db.tabungan.length} target`));
+  isi.append(heading);
+  const list = el('div', '', 'saving-list');
+
+  if (!db.tabungan.length) list.append(el('p', 'Belum ada target tabungan. Tambahkan target pertamamu di atas.'));
+
+  db.tabungan.forEach(g => {
+    const pct = g.target > 0 ? Math.min(100, Math.round(g.ada / g.target * 100)) : 0;
+    const row = el('article', '', 'saving-row saving-rebuild-card');
+    row.append(el('div', '◎', 'saving-icon'));
+    const body = el('div', '', 'saving-main');
+    body.append(el('b', g.nama), el('small', `${M.rupiah(g.ada)} terkumpul dari ${M.rupiah(g.target)}`));
+    const track = el('div', '', 'saving-track'); const fill = el('span'); fill.style.width = `${pct}%`; track.append(fill);
+    body.append(track, el('small', `${pct}% tercapai`));
+
+    const depositAmount = inputNumber('Setor Rp');
+    const depositForm = makeForm([depositAmount], 'Setor', () => {
+      const amount = Number(depositAmount.value);
+      if (!Number.isFinite(amount) || amount <= 0) return alert('Nominal setoran harus lebih dari 0.');
+      const now = new Date();
+      g.ada += amount;
+      g.riwayatSetor.push({ id: `deposit-${Date.now()}`, tanggal: now.toLocaleDateString('en-CA'), jam: now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}), dibuatPada: now.toISOString(), jumlah: amount });
+      refresh();
+    }, 'saving-actions saving-deposit-form');
+    body.append(depositForm);
+
+    // Milestone: masing-masing target memiliki daftar milestone sendiri.
+    body.append(el('b', 'Milestone', 'saving-subheading'));
+    const milestones = el('div', '', 'saving-milestones');
+    if (!g.milestone.length) milestones.append(el('small', 'Belum ada milestone.'));
+    g.milestone.forEach(m => {
+      const item = el('div', '', 'saving-milestone-item');
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = m.selesai;
+      check.setAttribute('aria-label', `Tandai ${m.nama} selesai`);
+      check.addEventListener('change', () => { m.selesai = check.checked; refresh(); });
+      const info = el('span', `${m.nama}${m.nominal ? ` · ${M.rupiah(m.nominal)}` : ''}`);
+      if (m.selesai) info.classList.add('milestone-done');
+      const remove = tombol('Hapus', () => { g.milestone = g.milestone.filter(x => x.id !== m.id); refresh(); }, 'mini-button');
+      item.append(check, info, remove); milestones.append(item);
+    });
+    const milestoneName = document.createElement('input'); milestoneName.placeholder = 'Nama milestone'; milestoneName.required = true;
+    const milestoneAmount = inputNumber('Nominal (Rp), opsional'); milestoneAmount.required = false; milestoneAmount.min = '0';
+    body.append(milestones, makeForm([milestoneName, milestoneAmount], '+ Tambah milestone', () => {
+      const nama = milestoneName.value.trim();
+      const nominal = milestoneAmount.value === '' ? 0 : Number(milestoneAmount.value);
+      if (!nama || !Number.isFinite(nominal) || nominal < 0) return alert('Isi nama milestone dan nominal yang valid.');
+      g.milestone.push({ id: `milestone-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, nama, nominal, selesai: false });
+      refresh();
+    }, 'inline-create saving-milestone-form'));
+
+    const history = el('details', '', 'saving-history');
+    history.append(el('summary', `Riwayat setoran (${g.riwayatSetor.length})`));
+    if (!g.riwayatSetor.length) history.append(el('small', 'Belum ada riwayat setoran.'));
+    else g.riwayatSetor.slice().reverse().forEach(r => {
+      history.append(el('div', `${M.formatTanggal(r.tanggal) || r.tanggal || '-'} · ${r.jam || ''} — ${M.rupiah(Number(r.jumlah) || 0)}`));
+    });
+    body.append(history);
+    const removeTarget = tombol('Hapus target', () => {
+      if (!confirm(`Hapus target "${g.nama}" beserta milestone dan riwayat setoran di dalamnya?`)) return;
+      db.tabungan = db.tabungan.filter(x => x.id !== g.id); refresh();
+    }, 'mini-button');
+    body.append(removeTarget);
+    row.append(body); list.append(row);
+  });
+  isi.append(list);
+  window.MiTa.showPageMode('tabungan');
 };

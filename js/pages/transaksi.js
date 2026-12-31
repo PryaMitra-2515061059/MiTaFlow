@@ -12,7 +12,7 @@ window.MiTaPages.transaksi=function(){
  let date='';
  list.forEach(t=>{
   if(t.tanggal!==date){date=t.tanggal;const d=el('div','','date-heading');d.append(el('b',date===M.hariIni()?'Hari ini':new Date(date+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})));isi.append(d);}
-  const row=el('div','','journal-row');row.append(el('div',t.tipe==='masuk'?'↙':t.tipe==='transfer'?'⇄':'▣','journal-icon '+(t.tipe==='masuk'?'income':t.tipe==='transfer'?'transfer':'expense')));
+  const row=el('div','','journal-row');row.append(el('div',M.ikonKategori(t.kategori),'journal-icon '+(t.tipe==='masuk'?'income':t.tipe==='transfer'?'transfer':'expense')));
   const info=el('div','','journal-info');info.append(el('b',t.catatan||t.kategori),el('small',`${t.kategori} · ${t.rekening||'Tunai'} · ${t.metodePembayaran||'Metode lama'} · ${t.jam||''}`));
   const right=el('div','','journal-amount');right.append(el('b',(t.tipe==='masuk'?'+':t.tipe==='transfer'?'⇄ ':'-')+M.rupiah(t.jumlah),t.tipe==='masuk'?'plus':t.tipe==='keluar'?'minus':''),M.hapus(db.trx,t));row.append(info,right);isi.append(row);
  });

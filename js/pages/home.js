@@ -29,7 +29,7 @@ window.MiTaPages.home = function () {
   }
   show.forEach(t=>{
     const row=el('div','','journal-row');
-    const ico=el('div',t.tipe==='masuk'?'↙':t.tipe==='transfer'?'⇄':'▣','journal-icon '+(t.tipe==='masuk'?'income':t.tipe==='transfer'?'transfer':'expense'));
+    const ico=el('div',M.ikonKategori(t.kategori),'journal-icon '+(t.tipe==='masuk'?'income':t.tipe==='transfer'?'transfer':'expense'));
     const info=el('div','','journal-info'); info.append(el('b',t.catatan||t.kategori),el('small',`${t.rekening||'Tunai'} · ${t.kategori} · ${t.tanggal}`));
     const right=el('div','','journal-amount'); right.append(el('b',(t.tipe==='masuk'?'+':t.tipe==='transfer'?'⇄ ':'-')+fmt(t.jumlah),t.tipe==='masuk'?'plus':t.tipe==='keluar'?'minus':''),M.hapus(db.trx,t));
     row.append(ico,info,right); isi.append(row);

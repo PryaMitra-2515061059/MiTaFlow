@@ -72,7 +72,7 @@ $('mobileMenuToggle').onclick = () => {
 $('drawerBackdrop').onclick = closeMobileDrawer;
 $('mobileDrawerClose').onclick = closeMobileDrawer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobileDrawer(); });
-window.addEventListener('resize', () => { if (window.innerWidth > 720) closeMobileDrawer(); });
+window.addEventListener('resize', () => { if (window.innerWidth > 820) closeMobileDrawer(); });
 
 function refreshDraft() {
   draf = baca($('teks').value);

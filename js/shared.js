@@ -1,5 +1,12 @@
 /* Fungsi bersama untuk seluruh halaman MiTaFlow. */
 window.MiTa = {
+  ikonKategori: nama => ({
+    'Makan & Minum':'🍜','Transportasi':'🚌','Belanja':'🛍️','Tagihan':'🧾',
+    'Kesehatan':'💊','Hiburan':'🎮','Gaji':'💼','Pemasukan lain':'💰',
+    'Lainnya':'📦','Transfer':'🔄','Tempat Tinggal':'🏠','Belanja Harian':'🛒',
+    'Belanja Pribadi':'🧴','Langganan':'📱','Biaya Admin':'🏦',
+    'Belum dikategorikan':'🏷️'
+  }[String(nama || '').trim()] || '🏷️'),
   rupiah: n => {
     const cfg = db.pengaturan || {}, currency = cfg.mataUang || 'IDR';
     const amount = Math.abs(Number(n || 0));

@@ -35,11 +35,7 @@ window.MiTaPages.report=function(){
  monthTrx.filter(t=>t.tipe==='keluar').forEach(t=>categories[t.kategori||'Belum dikategorikan']=(categories[t.kategori||'Belum dikategorikan']||0)+Number(t.jumlah||0));
  const incomes={};
  monthTrx.filter(t=>t.tipe==='masuk').forEach(t=>incomes[t.kategori||'Pemasukan lain']=(incomes[t.kategori||'Pemasukan lain']||0)+Number(t.jumlah||0));
- const iconFor=(name)=>({
-  'Tempat Tinggal':'⌂','Tagihan':'▤','Belanja':'▧','Belanja Harian':'▧','Transportasi':'▰',
-  'Belanja Pribadi':'♧','Makan & Minum':'♨','Langganan':'⇄','Biaya Admin':'◎','Gaji':'▣',
-  'Pemasukan lain':'↙','Belum dikategorikan':'◌','Kesehatan':'✚','Hiburan':'♫'
- }[name]||'◌');
+ const iconFor=(name)=>M.ikonKategori(name);
  const colorFor=(name)=>({
   'Tempat Tinggal':'gold','Tagihan':'purple','Belanja':'green','Belanja Harian':'green',
   'Transportasi':'blue','Belanja Pribadi':'pink','Makan & Minum':'orange',

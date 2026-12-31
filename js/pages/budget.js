@@ -23,7 +23,7 @@ window.MiTaPages.budget=function(){
  configured.forEach(cat=>{
   const limit=Number(db.budgetKategori[cat]||0),used=Number(spent[cat]||0),remain=limit-used,ratio=limit?Math.round(used/limit*100):0;
   const row=el('div','','budget-row budget-category-card');
-  const icon=el('div',cat,'category-dot');row.append(icon);
+  const icon=el('div',M.ikonKategori(cat),'category-dot');icon.setAttribute('aria-label',`Ikon kategori ${cat}`);row.append(icon);
   const body=el('div','','budget-row-main');body.append(el('b',cat),el('small',`${M.rupiah(used)} terpakai dari ${M.rupiah(limit)}`));
   const progress=el('progress');progress.max=limit;progress.value=Math.min(used,limit);progress.className=used>limit?'over-budget':'';body.append(progress);
   body.append(el('small',used>limit?`Melebihi budget ${M.rupiah(used-limit)}`:`Sisa ${M.rupiah(remain)} · ${ratio}% terpakai`,'budget-category-status'));
