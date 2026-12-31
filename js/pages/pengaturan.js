@@ -52,12 +52,35 @@ window.MiTaPages.pengaturan=function(){
  const profileBody=el('div','','settings-profile-body');
  const nameLabel=el('label','Nama akun');const name=el('input');name.value=cfg.namaAkun;name.placeholder='Nama kamu';
  nameLabel.append(name);profileBody.append(nameLabel);
+ function syncAccountName(){
+  const value=name.value.trim();
+  if(!value){
+   name.setCustomValidity('Nama akun tidak boleh kosong.');
+   name.reportValidity();
+   return false;
+  }
+  name.setCustomValidity('');
+  cfg.namaAkun=value;
+  // Simpan langsung ke LocalStorage tanpa membangun ulang form yang sedang diedit.
+  simpan();
+  const label=document.querySelector('.profile-row b');
+  const mark=document.querySelector('.profile-row .avatar');
+  if(label) label.textContent=value;
+  if(mark && !cfg.fotoProfil) mark.textContent=value.charAt(0).toUpperCase();
+  if(!cfg.fotoProfil) paintAvatar();
+  return true;
+ }
  const saveName=tombol('Simpan nama',()=>{
-  cfg.namaAkun=name.value.trim()||'Ruang Keuangan';
-  const label=document.querySelector('.profile-row b'),mark=document.querySelector('.profile-row .avatar');
-  if(label)label.textContent=cfg.namaAkun;if(mark)mark.textContent=cfg.namaAkun.trim().charAt(0).toUpperCase();
-  if(!cfg.fotoProfil)paintAvatar();save();
-});
+  if(syncAccountName()) alert('Nama akun berhasil disimpan.');
+ });
+ // Perubahan nama juga disimpan saat pengguna menekan Enter atau berpindah dari kolom.
+ name.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();saveName.click();}
+ });
+ name.addEventListener('change',syncAccountName);
+ name.addEventListener('blur',()=>{
+  if(name.value.trim() && name.value.trim()!==cfg.namaAkun) syncAccountName();
+ });
  profile.append(avatar,profileBody,saveName);akun.append(profile);
  const demo=el('div','','settings-inline-note');demo.append(el('b','Versi MiTaFlow'),el('small','Data tersimpan secara lokal di perangkat ini. Buat backup secara berkala agar data tetap aman.'));akun.append(demo);
 

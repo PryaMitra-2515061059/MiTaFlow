@@ -31,6 +31,12 @@ window.MiTa.renderCurrent = () => {
   const menu = $('menu');
   const fiturKey = {Budget:'budget',Tabungan:'tabungan',Hutang:'hutang',Tagihan:'tagihan'};
   const pengaturan = db.pengaturan || {};
+  // Sinkronkan identitas akun dari LocalStorage pada setiap perpindahan menu.
+  const profileName = document.querySelector('.profile-row b');
+  const profileAvatar = document.querySelector('.profile-row .avatar');
+  const accountName = String(pengaturan.namaAkun || 'Ruang Keuangan').trim() || 'Ruang Keuangan';
+  if (profileName) profileName.textContent = accountName;
+  if (profileAvatar && !pengaturan.fotoProfil) profileAvatar.textContent = accountName.charAt(0).toUpperCase();
   const menuTampil = MENU.filter(([nama]) => !fiturKey[nama] || pengaturan.fitur?.[fiturKey[nama]] !== false);
   menu.replaceChildren(...menuTampil.map(([nama, ikon]) => {
     const b = tombol(nama, () => window.MiTa.navigate(nama), nama === tabAktif ? 'aktif' : '');
