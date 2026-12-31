@@ -658,3 +658,12 @@ body{line-height:1.6}
   .mobile-drawer-backdrop{display:none!important}
   .mobile-menu-toggle,.mobile-drawer-close{display:none!important}
 }
+
+
+/* MiTaFlow brand identity: logo assets */
+.brand-logo{width:34px;height:34px;object-fit:contain;display:block;flex:0 0 34px;border-radius:9px}
+.welcome-symbol{overflow:hidden;transform:none!important;background:transparent!important}
+.welcome-symbol img{display:block;width:100%;height:100%;object-fit:contain;border-radius:16px}
+@media(max-width:760px){
+  .brand-logo{width:32px;height:32px;flex-basis:32px}
+}

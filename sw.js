@@ -1,6 +1,6 @@
 /* MiTaFlow PWA Service Worker */
 const CACHE_PREFIX = 'mitaflow-pwa-';
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3-logo';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -23,7 +23,9 @@ const APP_SHELL = [
   './js/pwa.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './icons/favicon.png',
+  './icons/mitaflow-logo.png'
 ];
 
 self.addEventListener('install', event => {

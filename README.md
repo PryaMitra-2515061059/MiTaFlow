@@ -1,6 +1,10 @@
 # MiTaFlow - Personal Finance Management
 
 <p align="center">
+  <img src="icons/mitaflow-logo.png" alt="Logo MiTaFlow" width="220">
+</p>
+
+<p align="center">
   <strong>Manage Your Money, Save Your Days.</strong>
 </p>
 
@@ -67,6 +71,18 @@ Aplikasi ini mengutamakan kemudahan penggunaan, tampilan yang intuitif, dan peng
 - Mengelola preferensi aplikasi.
 - Mengatur informasi profil dan mata uang.
 - Menyediakan fitur pencadangan dan pemulihan data sesuai dukungan aplikasi.
+
+
+## Pembaruan Fitur
+
+- **Budget per kategori:** setiap kategori transaksi pengeluaran dapat memiliki batas anggaran bulanan sendiri. Pemakaian dan sisa anggaran dihitung dari transaksi pada kategori terkait.
+- **Auto-Learning Category:** kategori yang dikoreksi secara manual dapat dipelajari agar nama transaksi yang sama dikenali pada pencatatan berikutnya.
+- **Metode pembayaran QRIS:** QRIS dapat dipilih sebagai metode pembayaran tambahan pada rekening bank atau e-wallet, sementara rekening yang dipilih tetap menjadi sumber saldo.
+- **Tabungan:** target tabungan dan setoran dapat dipantau melalui ringkasan progres.
+- **Pencatatan waktu:** transaksi baru menggunakan tanggal dan waktu lokal perangkat.
+- **PWA:** aplikasi dapat dipasang melalui browser yang mendukung PWA. Pada iPhone/iPad, gunakan Safari lalu pilih *Bagikan* → *Tambahkan ke Layar Utama*.
+
+> **Penyimpanan data:** versi ini menyimpan data secara lokal di browser menggunakan LocalStorage. Data tidak otomatis tersinkronisasi antarperangkat. Lakukan backup secara berkala melalui fitur pengaturan yang tersedia.
 
 ## Teknologi yang Digunakan
 
