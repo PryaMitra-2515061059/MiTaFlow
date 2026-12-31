@@ -37,7 +37,14 @@ db.pengaturan ||= {};
 const simpan = () => { try { localStorage.setItem('catatDuit', JSON.stringify(db)); } catch (e) {} };
 
 const rupiah = n => (n < 0 ? '-Rp' : 'Rp') + Math.abs(n).toLocaleString('id-ID');
-const hariIni = () => new Date().toLocaleDateString('en-CA');
+// Tanggal dan jam lokal perangkat (tanpa konversi UTC agar tidak bergeser hari).
+const tanggalLokal = (date = new Date()) => {
+  const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, '0'), d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+const jamLokal = (date = new Date()) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+const waktuLokal = (date = new Date()) => `${tanggalLokal(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+const hariIni = () => tanggalLokal();
 function el(tag, teks = '', kelas = '') {
   const e = document.createElement(tag);
   e.textContent = teks;

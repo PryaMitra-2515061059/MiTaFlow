@@ -8,7 +8,14 @@ window.MiTa = {
     const formatted = new Intl.NumberFormat('id-ID', {style:'currency',currency,maximumFractionDigits:currency==='IDR'?0:2}).format(converted);
     return (n < 0 ? '-' : '') + formatted;
   },
-  hariIni: () => new Date().toLocaleDateString('en-CA'),
+  hariIni: () => hariIni(),
+  jamSekarang: () => jamLokal(),
+  waktuSekarang: () => waktuLokal(),
+  formatTanggal: (value, options = {day:'numeric',month:'long',year:'numeric'}) => {
+    if (!value) return '';
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('id-ID', options);
+  },
   bulanIni: () => db.trx.filter(t => t.tanggal.startsWith($('bulan').value)),
   total: (list, tipe) => list.filter(t => t.tipe === tipe).reduce((s, t) => s + Number(t.jumlah || 0), 0),
   saldo: r => db.trx.reduce((s, t) => {

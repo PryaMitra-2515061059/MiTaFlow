@@ -173,16 +173,16 @@ Pendekatan ini memungkinkan data aplikasi tetap tersedia pada browser dan perang
 
 ## PWA dan Dukungan Android
 
-MiTaFlow direncanakan untuk dikembangkan sebagai **Progressive Web App (PWA)** agar dapat diakses dan dipasang pada perangkat Android melalui browser.
+MiTaFlow telah dilengkapi dengan komponen dasar **Progressive Web App (PWA)** agar dapat dipasang melalui browser yang mendukung, termasuk Chrome pada Android.
 
-Persiapan PWA meliputi:
-- Web App Manifest.
-- Service Worker.
-- Ikon aplikasi.
-- HTTPS melalui GitHub Pages.
-- Pengujian instalasi dan akses offline.
+Komponen PWA yang tersedia:
+- `manifest.json` untuk metadata aplikasi dan konfigurasi instalasi.
+- `sw.js` untuk cache app shell dan fallback navigasi saat offline.
+- `js/pwa.js` untuk registrasi Service Worker dan tombol instalasi.
+- Ikon aplikasi berukuran 192×192 dan 512×512 piksel, termasuk ikon maskable.
+- HTTPS melalui GitHub Pages sebagai persyaratan secure context.
 
-Status instalasi dan kompatibilitas offline perlu diverifikasi setelah konfigurasi PWA diterapkan.
+Dukungan instalasi dan akses offline tetap perlu diuji pada alamat deployment aktual. Data keuangan disimpan di LocalStorage browser dan tidak disinkronkan otomatis ke perangkat lain.
 
 ## Tujuan Pengembangan
 

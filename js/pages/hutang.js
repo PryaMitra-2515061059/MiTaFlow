@@ -76,7 +76,7 @@ window.MiTaPages.hutang=function(){
   form.onsubmit=e=>{
    e.preventDefault();
    const total=Number(amount.value),settled=Math.min(total,Math.max(0,Number(paid.value)||0));
-   records.push({id:Date.now(),nama:name.value.trim(),jumlah:total,dibayar:settled,lunas:settled>=total,jatuhTempo:due.value||''});
+   records.push({id:Date.now(),nama:name.value.trim(),jumlah:total,dibayar:settled,lunas:settled>=total,jatuhTempo:due.value||'',tanggalDibuat:M.hariIni(),dibuatPada:M.waktuSekarang()});
    M.refresh();
   };
   wrap.append(form);
