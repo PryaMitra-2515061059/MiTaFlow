@@ -1,6 +1,10 @@
-/* MiTaFlow PWA Service Worker */
+/* MiTaFlow PWA Service Worker
+ * HTML: network-first
+ * CSS & JavaScript: network-first with cache fallback
+ * Images/icons: cache-first
+ */
 const CACHE_PREFIX = 'mitaflow-pwa-';
-const CACHE_VERSION = 'v3-logo';
+const CACHE_VERSION = 'v4-network-first';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -48,6 +52,47 @@ self.addEventListener('activate', event => {
   );
 });
 
+async function cacheSuccessfulResponse(request, response) {
+  if (!response || !response.ok) return response;
+  const copy = response.clone();
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, copy);
+  return response;
+}
+
+async function networkFirst(request, fallbackUrl) {
+  try {
+    const response = await fetch(request);
+    return await cacheSuccessfulResponse(request, response);
+  } catch (error) {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+
+    if (fallbackUrl) {
+      const fallback = await caches.match(fallbackUrl);
+      if (fallback) return fallback;
+    }
+
+    return new Response('MiTaFlow sedang offline dan file ini belum tersedia di cache.', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    return await cacheSuccessfulResponse(request, response);
+  } catch (error) {
+    return new Response('', { status: 504, statusText: 'Gateway Timeout' });
+  }
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -55,33 +100,24 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // For page navigation, prefer the network but fall back to the cached app shell.
+  // HTML navigation: always try the latest deployed page first.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
+    event.respondWith(networkFirst(request, './index.html'));
     return;
   }
 
-  // Static assets are served cache-first and refreshed in the background on a miss.
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  // CSS and JavaScript: prefer the deployed version, use cache when offline.
+  if (request.destination === 'style' || request.destination === 'script') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Icons and other images: use cache first for faster display and offline support.
+  if (request.destination === 'image' || /\.(png|jpg|jpeg|gif|svg|webp|ico)(\?.*)?$/i.test(url.pathname)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  // Other same-origin GET resources: network first with cached fallback.
+  event.respondWith(networkFirst(request));
 });
