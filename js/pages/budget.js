@@ -1,5 +1,17 @@
 /* BUDGET — kartu ringkasan dan progres pengeluaran per kategori. */
 window.MiTaPages=window.MiTaPages||{};
+/* Ilustrasi kategori agar nama kategori tidak memenuhi area ikon. */
+function iconKategori(nama){
+ const s=String(nama||'').toLowerCase();
+ const map=[
+  [/makan|minum|kuliner|restoran|kopi|jajan/,'🍜'],[/transport|bensin|bbm|parkir|ojek|grab|gojek/,'🚗'],
+  [/belanja|pakaian|fashion|aksesoris/,'🛍️'],[/rumah|kos|sewa|listrik|air|internet/,'🏠'],
+  [/kesehatan|obat|dokter|medis/,'💊'],[/pendidikan|kuliah|sekolah|buku/,'📚'],
+  [/hiburan|film|game|musik|liburan/,'🎬'],[/tagihan|cicilan|pajak/,'🧾'],
+  [/gaji|pendapatan|bonus|pemasukan/,'💰'],[/tabungan|investasi/,'🐷']
+ ];
+ const found=map.find(([re])=>re.test(s));return found?found[1]:'🧩';
+}
 window.MiTaPages.budget=function(){
  const M=MiTa,isi=$('isi'),list=M.bulanIni().filter(t=>t.tipe==='keluar'),total=list.reduce((s,t)=>s+t.jumlah,0),sisa=(db.budget||0)-total;
  const per={};list.forEach(t=>per[t.kategori]=(per[t.kategori]||0)+t.jumlah);
@@ -13,7 +25,8 @@ window.MiTaPages.budget=function(){
  const head=el('div','','section-heading page-section-head');head.append(el('h3','Rincian budget'),el('span','Berdasarkan kategori'));isi.append(head);
  const cards=el('div','','budget-list');
  Object.entries(per).sort((a,b)=>b[1]-a[1]).forEach(([cat,n])=>{
-  const row=el('div','','budget-row');row.append(el('div',cat,'category-dot'));
+  const row=el('div','','budget-row');
+  const icon=el('div',iconKategori(cat),'category-dot');icon.setAttribute('aria-label',`Kategori ${cat}`);icon.setAttribute('role','img');row.append(icon);
   const body=el('div','','budget-row-main');body.append(el('b',cat),el('small',M.rupiah(n)));
   const p=el('progress');p.max=db.budget||total||1;p.value=n;body.append(p);
   row.append(body,el('b',M.rupiah(n),'budget-value'));cards.append(row);
