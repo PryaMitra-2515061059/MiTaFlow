@@ -42,8 +42,11 @@
           <div id="chip" hidden aria-live="polite">
             <input id="nominal" type="number" min="1" step="1" aria-label="Nominal transaksi" title="Nominal transaksi">
             <select id="kategori" aria-label="Kategori transaksi"></select>
-            <select id="rekening" aria-label="Rekening atau metode pembayaran">
+            <select id="rekening" aria-label="Rekening sumber pembayaran">
               <option value="Tunai">Tunai</option>
+            </select>
+            <select id="metodePembayaran" aria-label="Metode pembayaran" hidden>
+              <option value="Transfer Bank">Transfer Bank</option>
               <option value="QRIS">QRIS</option>
             </select>
             <small id="deteksiInfo">Hasil deteksi otomatis · periksa sebelum simpan</small>

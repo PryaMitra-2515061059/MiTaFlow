@@ -51,15 +51,13 @@ function refreshDraft() {
   $('chip').hidden = !draf.jumlah;
   $('nominal').value = draf.jumlah || '';
   $('kategori').replaceChildren(...Object.keys(KUNCI).map(k => new Option(k, k)));
-  $('rekening').replaceChildren(
-    ...Object.keys(db.rek).map(k => new Option(k, k)),
-    new Option('QRIS', 'QRIS')
-  );
+  $('rekening').replaceChildren(...Object.keys(db.rek).map(k => new Option(k, k)));
   $('kategori').value = draf.kategori;
   if (![...$('rekening').options].some(o => o.value === draf.rekening)) {
     $('rekening').add(new Option(draf.rekening, draf.rekening));
   }
   $('rekening').value = draf.rekening;
+  syncPaymentMethod(draf.rekening, draf.metodePembayaran);
   const typeLabel = draf.tipe === 'masuk' ? 'Pemasukan' : draf.tipe === 'transfer' ? 'Transfer' : 'Pengeluaran';
   $('deteksiInfo').textContent = `${typeLabel} · ${draf.rekening === 'QRIS' ? 'QRIS terdeteksi' : 'rekening terdeteksi'} · periksa sebelum disimpan`;
   dikoreksi = false;
@@ -77,7 +75,27 @@ $('kategori').onchange = () => {
     $('deteksiInfo').textContent = `Kategori diubah · ${draf.tipe === 'masuk' ? 'Pemasukan' : draf.tipe === 'transfer' ? 'Transfer' : 'Pengeluaran'}`;
   }
 };
-$('rekening').onchange = () => { if (draf) draf.rekening = $('rekening').value; };
+function syncPaymentMethod(rekening, preferred) {
+  const field = $('metodePembayaran');
+  const isWallet = ['DANA','ShopeePay','GoPay','OVO'].includes(rekening);
+  const isBank = ['BRI','BNI','SeaBank','Mandiri'].includes(rekening) ||
+    (rekening !== 'Tunai' && !isWallet);
+  if (!field) return;
+  field.hidden = !(isBank || isWallet);
+  field.replaceChildren(
+    new Option(isWallet ? 'E-Wallet' : 'Transfer Bank', isWallet ? 'E-Wallet' : 'Transfer Bank'),
+    new Option('QRIS', 'QRIS')
+  );
+  field.value = preferred === 'QRIS' ? 'QRIS' : (isWallet ? 'E-Wallet' : 'Transfer Bank');
+  if (draf) draf.metodePembayaran = field.hidden ? 'Tunai' : field.value;
+}
+$('rekening').onchange = () => {
+  if (draf) draf.rekening = $('rekening').value;
+  syncPaymentMethod($('rekening').value);
+};
+$('metodePembayaran').onchange = () => {
+  if (draf) draf.metodePembayaran = $('metodePembayaran').value;
+};
 $('chat').onsubmit = e => {
   e.preventDefault();
   if (!draf || !Number($('nominal').value)) {
@@ -86,23 +104,26 @@ $('chat').onsubmit = e => {
   }
   const kategori = $('kategori').value;
   const pilihanRekening = $('rekening').value;
-  // QRIS adalah pilihan pembayaran di dropdown yang sama, bukan rekening saldo.
-  const metodePembayaran = pilihanRekening === 'QRIS'
-    ? 'QRIS'
-    : (pilihanRekening === 'Tunai' ? 'Tunai' :
-       ['DANA','ShopeePay','GoPay','OVO'].includes(pilihanRekening) ? 'E-Wallet' : 'Transfer Bank');
-  const rekening = pilihanRekening === 'QRIS' ? 'Tunai' : pilihanRekening;
+  const rekening = pilihanRekening;
+  const metodePembayaran = rekening === 'Tunai' ? 'Tunai' : ($('metodePembayaran').value || draf.metodePembayaran || 'Transfer Bank');
   const tokens = draf.kunci || [];
-  if (dikoreksi) tokens.forEach(k => {
-    if (k && !['rb','ribu','k','jt','juta','m'].includes(k)) db.belajar[k] = kategori;
-  });
+  if (dikoreksi) {
+    // Simpan nama transaksi utuh sebagai aturan utama agar koreksi spesifik
+    // (misalnya 'gorengan') dikenali lagi walau nominal/rekening berubah.
+    const namaKey = kunciNamaTransaksi($('teks').value);
+    if (namaKey) db.belajar['nama:' + namaKey] = kategori;
+    // Tetap simpan pembelajaran per kata untuk kompatibilitas aturan lama.
+    tokens.forEach(k => {
+      if (k && !['rb','ribu','k','jt','juta','m'].includes(k)) db.belajar[k] = kategori;
+    });
+    simpan();
+  }
   const tipe = kategori === 'Transfer' ? 'transfer' :
     MASUK.includes(kategori) ? 'masuk' : 'keluar';
   db.trx.push({
     id: Date.now(),
     tanggal: MiTa.hariIni(),
-    jam: MiTa.jamSekarang(),
-    dibuatPada: MiTa.waktuSekarang(),
+    jam: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),
     catatan: $('teks').value.trim(),
     jumlah: Math.round(Number($('nominal').value)),
     kategori, rekening, tipe, metodePembayaran
@@ -136,25 +157,6 @@ if (db.pengaturan.fotoProfil) {
   if (avatar) { avatar.replaceChildren(); const img=document.createElement('img'); img.src=db.pengaturan.fotoProfil; img.alt='Foto profil'; avatar.append(img); }
 }
 $('bulan').value = MiTa.hariIni().slice(0,7);
-$('todayLabel').textContent = MiTa.formatTanggal(MiTa.hariIni());
+$('todayLabel').textContent = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 $('bulan').onchange = () => MiTa.renderCurrent();
 MiTa.renderCurrent();
-
-// Perbarui tanggal/periode mengikuti jam perangkat, termasuk setelah tengah malam.
-let tanggalAktifPerangkat = MiTa.hariIni();
-const sinkronkanWaktuPerangkat = () => {
-  const terbaru = MiTa.hariIni();
-  $('todayLabel').textContent = MiTa.formatTanggal(terbaru);
-  if (terbaru !== tanggalAktifPerangkat) {
-    const periodeLama = tanggalAktifPerangkat.slice(0, 7);
-    tanggalAktifPerangkat = terbaru;
-    // Hanya geser periode otomatis bila pengguna masih melihat bulan berjalan sebelumnya.
-    if ($('bulan').value === periodeLama) {
-      $('bulan').value = terbaru.slice(0, 7);
-      MiTa.renderCurrent();
-    }
-  }
-};
-setInterval(sinkronkanWaktuPerangkat, 30000);
-window.addEventListener('focus', sinkronkanWaktuPerangkat);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) sinkronkanWaktuPerangkat(); });
