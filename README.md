@@ -100,10 +100,15 @@ Aplikasi ini mengutamakan kemudahan penggunaan, tampilan yang intuitif, dan peng
 
 ```text
 MiTaFlow-Web/
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml
+│
 ├── README.md
 ├── index.html
 ├── manifest.json
 ├── sw.js
+├── vercel.json
 │
 ├── css/
 │   └── style.css
@@ -114,6 +119,9 @@ MiTaFlow-Web/
 │   ├── icon-512.png
 │   ├── icon-maskable-512.png
 │   └── mitaflow-logo.png
+│
+├── scripts/
+│   └── set-build-version.js
 │
 └── js/
     ├── app.js
