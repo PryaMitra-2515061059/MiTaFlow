@@ -32,6 +32,7 @@ db.tabungan ||= [];
 db.hutang ||= [];
 db.piutang ||= [];
 db.tagihan ||= [];
+db.budgetKategori ||= {};
 db.pengaturan ||= {};
 (db.pengaturan.kategoriTambahan || []).forEach(k => { if (k && !KUNCI[k]) KUNCI[k] = ''; });
 const simpan = () => { try { localStorage.setItem('catatDuit', JSON.stringify(db)); } catch (e) {} };
@@ -67,18 +68,6 @@ function angka(teks) {
   return Math.round(val * multiplier);
 }
 
-function kunciNamaTransaksi(asli) {
-  let teks = String(asli || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ' ');
-  // Buang nominal, satuan uang, metode pembayaran, dan nama rekening agar
-  // pembelajaran tetap cocok meskipun nominal/rekening berubah.
-  teks = teks.replace(/(?:rp\s*)?\d+(?:[.,]\d+)*\s*(?:rb|ribu|k|jt|juta|m)?/g, ' ');
-  teks = teks.replace(/\b(qris|tunai|cash|transfer|tf|ewallet|e-wallet|via|pakai|pake|menggunakan)\b/g, ' ');
-  Object.keys(db.rek || {}).sort((a,b) => b.length-a.length).forEach(nama => {
-    teks = teks.replace(new RegExp(nama.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
-  });
-  return teks.replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
-}
-
 function baca(asli) {
   const teks = String(asli || '').toLowerCase()
     .replace(/[“”"]/g, '')
@@ -89,16 +78,16 @@ function baca(asli) {
   const kata = teks.match(/[a-z]+/g) || [];
   const jumlah = angka(teks);
   const accountNames = Object.keys(db.rek || {});
-  const rekening = accountNames
+  const rekening = /\bqris\b/.test(teks) ? 'QRIS' : (accountNames
     .slice().sort((a,b) => b.length-a.length)
-    .find(r => teks.includes(r.toLowerCase())) || 'Tunai';
+    .find(r => teks.includes(r.toLowerCase())) || 'Tunai');
 
   const accountWords = accountNames.flatMap(r => r.toLowerCase().match(/[a-z]+/g) || []);
   const tokens = kata.filter(k => ![
     'rp','rb','ribu','k','jt','juta','m','dari','ke','pakai','pake',
     'menggunakan','via','tunai','cash'
   ].includes(k) && !accountWords.includes(k));
-  const learned = db.belajar?.['nama:' + kunciNamaTransaksi(asli)] || tokens.map(k => db.belajar?.[k]).find(Boolean);
+  const learned = tokens.map(k => db.belajar?.[k]).find(Boolean);
   const normalized = teks.replace(/\b(topup)\b/g, 'topup');
   const explicitTransfer = /\b(topup|transfer|pindah|kirim|tf)\b/.test(normalized);
   const explicitIncome = /\b(gaji|gajian|bonus|pemasukan|terima|diterima|dapat|kiriman|pendapatan|refund)\b/.test(normalized);
@@ -118,8 +107,6 @@ function baca(asli) {
   if (MASUK.includes(kategori)) tipe = 'masuk';
   if (kategori === 'Transfer') tipe = 'transfer';
 
-  const metodePembayaran = /\bqris\b/.test(teks) ? 'QRIS' :
-    (rekening === 'Tunai' ? 'Tunai' :
-     ['DANA','ShopeePay','GoPay','OVO'].includes(rekening) ? 'E-Wallet' : 'Transfer Bank');
+  const metodePembayaran = /\bqris\b/.test(teks) ? 'QRIS' : 'Otomatis';
   return { jumlah, kategori, rekening, kunci: tokens, tipe, metodePembayaran };
 }

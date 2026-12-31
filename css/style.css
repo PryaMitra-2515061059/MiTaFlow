@@ -602,11 +602,17 @@ body{line-height:1.6}
 @media(display-mode:standalone){body{overscroll-behavior-y:contain}}
 
 
-/* Grafik tabungan mengikuti riwayat setoran aktual. */
-.saving-chart{height:145px;position:relative;display:block}
-.saving-flow-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.saving-chart-empty{display:grid;place-items:center;background:transparent}
-.saving-empty-state{display:grid;justify-items:center;gap:7px;text-align:center;color:var(--muted,#879098);padding:12px}
-.saving-empty-state>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface-soft,#f2f5f3);color:#56836d;font-size:19px}
-.saving-empty-state>b{font-size:12px;color:var(--text,#27313a);font-weight:650}
-.saving-empty-state>small{font-size:10px;line-height:1.5}
+/* BUDGET PER KATEGORI */
+.budget-category-card{align-items:center;gap:15px}
+.budget-category-card .budget-row-main{min-width:0;flex:1}
+.budget-category-card .budget-row-main progress{width:100%;height:8px;accent-color:#598674}
+.budget-category-card .budget-row-main progress.over-budget{accent-color:#c35b55}
+.budget-category-status{display:block;margin-top:5px;color:#7c858b;font-size:11px}
+.budget-category-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.budget-edit-btn,.budget-remove-btn{border:1px solid #e3e7e8;background:#fff;border-radius:10px;padding:8px 11px;font:inherit;font-size:11px;color:#34414a;cursor:pointer}
+.budget-remove-btn{color:#b65d58}
+.budget-category-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:10px}
+.budget-category-form .form-title{grid-column:1/-1}
+.budget-category-form select,.budget-category-form input{width:100%;min-width:0;border:1px solid #e2e6e8;border-radius:11px;background:#fff;padding:12px;color:#27333b;font:inherit}
+.budget-empty{padding:18px;color:#818b91}
+@media(max-width:640px){.budget-category-card{align-items:flex-start}.budget-category-actions{flex-direction:column;align-items:flex-end}.budget-category-form{grid-template-columns:1fr}.budget-category-form .form-title{grid-column:auto}}

@@ -139,8 +139,9 @@ window.MiTaPages.report=function(){
     sebab struktur data MiTaFlow saat ini menyimpan satu batas budget bulanan. */
  const planning=node('div','','report-two-column');
  const budgetSec=section('Budget','Atur  ›');
- const remaining=Number(db.budget||0)-expense,usedPct=db.budget?Math.round(expense/db.budget*100):0;
- const budgetTotal=node('div','','report-total-box');budgetTotal.append(node('small','Tersisa'),node('b',money(remaining),remaining>=0?'report-green':'report-red'),node('span',db.budget?`${usedPct}% dari budget terpakai`:'Budget belum diatur'));budgetSec.append(budgetTotal);
+ const reportBudget=Object.values(db.budgetKategori||{}).reduce((sum,v)=>sum+Number(v||0),0)||Number(db.budget||0);
+ const remaining=reportBudget-expense,usedPct=reportBudget?Math.round(expense/reportBudget*100):0;
+ const budgetTotal=node('div','','report-total-box');budgetTotal.append(node('small','Tersisa'),node('b',money(remaining),remaining>=0?'report-green':'report-red'),node('span',reportBudget?`${usedPct}% dari budget terpakai`:'Budget belum diatur'));budgetSec.append(budgetTotal);
  Object.entries(categories).sort((a,b)=>b[1]-a[1]).forEach(([name,val])=>{
   const row=node('div','','report-budget-row');row.append(node('span',iconFor(name),'report-category-icon '+colorFor(name)));
   const body=node('div','','report-budget-main');body.append(node('b',name));const tr=node('div','','report-budget-track');const f=node('i');f.style.width=(expense?Math.min(100,val/expense*100):0)+'%';tr.append(f);body.append(tr);row.append(body,node('b',money(val),'report-category-value'));budgetSec.append(row);

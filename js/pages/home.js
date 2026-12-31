@@ -3,7 +3,8 @@ window.MiTaPages = window.MiTaPages || {};
 window.MiTaPages.home = function () {
   const M=MiTa, list=M.bulanIni(), masuk=M.total(list,'masuk'), keluar=M.total(list,'keluar');
   const saldo=Object.keys(db.rek).reduce((s,r)=>s+M.saldo(r),0);
-  const fmt=n=>M.rupiah(n), pct=db.budget>0?Math.min(100,Math.round(keluar/db.budget*100)):0;
+  const totalBudget=Object.values(db.budgetKategori||{}).reduce((s,v)=>s+Number(v||0),0)||Number(db.budget||0);
+  const fmt=n=>M.rupiah(n), pct=totalBudget>0?Math.min(100,Math.round(keluar/totalBudget*100)):0;
   $('ringkas').className='summary-card home-summary';
   $('ringkas').replaceChildren();
   const total=document.createElement('div'); total.className='home-balance';
@@ -12,7 +13,7 @@ window.MiTaPages.home = function () {
   const cash=document.createElement('div'); cash.className='home-metric';
   cash.innerHTML='<small>Cashflow bulan ini</small>'; cash.append(el('b',(masuk-keluar>=0?'+':'')+fmt(masuk-keluar),masuk>=keluar?'plus':'minus'));
   const budget=document.createElement('div'); budget.className='home-metric';
-  budget.innerHTML='<small>Sisa budget</small>'; budget.append(el('b',db.budget?fmt(db.budget-keluar):'Belum diatur'));
+  budget.innerHTML='<small>Sisa budget</small>'; budget.append(el('b',totalBudget?fmt(totalBudget-keluar):'Belum diatur'));
   const meter=document.createElement('div'); meter.className='home-meter';
   meter.innerHTML='<div class="meter-track"><span style="width:'+pct+'%"></span></div><small>'+pct+'% budget terpakai</small>';
   $('ringkas').append(total,cash,budget,meter);

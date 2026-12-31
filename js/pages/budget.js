@@ -1,41 +1,43 @@
-/* BUDGET — kartu ringkasan dan progres pengeluaran per kategori. */
+/* BUDGET — anggaran bulanan yang dapat diatur per kategori transaksi. */
 window.MiTaPages=window.MiTaPages||{};
-/* Ilustrasi kategori agar nama kategori tidak memenuhi area ikon. */
-function iconKategori(nama){
- const s=String(nama||'').toLowerCase();
- const map=[
-  [/makan|minum|kuliner|restoran|kopi|jajan/,'🍜'],[/transport|bensin|bbm|parkir|ojek|grab|gojek/,'🚗'],
-  [/belanja|pakaian|fashion|aksesoris/,'🛍️'],[/rumah|kos|sewa|listrik|air|internet/,'🏠'],
-  [/kesehatan|obat|dokter|medis/,'💊'],[/pendidikan|kuliah|sekolah|buku/,'📚'],
-  [/hiburan|film|game|musik|liburan/,'🎬'],[/tagihan|cicilan|pajak/,'🧾'],
-  [/gaji|pendapatan|bonus|pemasukan/,'💰'],[/tabungan|investasi/,'🐷']
- ];
- const found=map.find(([re])=>re.test(s));return found?found[1]:'🧩';
-}
 window.MiTaPages.budget=function(){
- const M=MiTa,isi=$('isi'),list=M.bulanIni().filter(t=>t.tipe==='keluar'),total=list.reduce((s,t)=>s+t.jumlah,0),sisa=(db.budget||0)-total;
- const per={};list.forEach(t=>per[t.kategori]=(per[t.kategori]||0)+t.jumlah);
+ const M=MiTa,isi=$('isi'),list=M.bulanIni().filter(t=>t.tipe==='keluar');
+ db.budgetKategori ||= {};
+ const categories=Object.keys(KUNCI).filter(c=>!MASUK.includes(c)&&c!=='Transfer');
+ (db.pengaturan?.kategoriTambahan||[]).forEach(c=>{if(!categories.includes(c))categories.push(c);});
+ const spent={};list.forEach(t=>spent[t.kategori]=(spent[t.kategori]||0)+Number(t.jumlah||0));
+ const totalSpent=list.reduce((n,t)=>n+Number(t.jumlah||0),0);
+ const totalBudget=Object.values(db.budgetKategori).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
+ db.budget=totalBudget;
  isi.replaceChildren();
  const summary=el('div','','budget-overview');
- const left=el('div');left.append(el('small','Tersisa'),el('b',M.rupiah(sisa),sisa>=0?'plus':'minus'));
- const right=el('div');right.append(el('small','Budget bulanan'),el('b',M.rupiah(db.budget||0)));
- const pct=db.budget?Math.round(total/db.budget*100):0;
- const track=el('div','','budget-track');track.append(el('span','',''));track.firstChild.style.width=Math.min(100,pct)+'%';
- summary.append(left,right,track,el('small',`${M.rupiah(total)} terpakai · ${pct}%`));isi.append(summary);
- const head=el('div','','section-heading page-section-head');head.append(el('h3','Rincian budget'),el('span','Berdasarkan kategori'));isi.append(head);
+ const left=el('div');left.append(el('small','Sisa seluruh budget'),el('b',M.rupiah(totalBudget-totalSpent),totalBudget>=totalSpent?'plus':'minus'));
+ const right=el('div');right.append(el('small','Total budget bulanan'),el('b',M.rupiah(totalBudget)));
+ const pct=totalBudget?Math.round(totalSpent/totalBudget*100):0;
+ const track=el('div','','budget-track');const fill=el('span');fill.style.width=Math.min(100,pct)+'%';track.append(fill);
+ summary.append(left,right,track,el('small',`${M.rupiah(totalSpent)} terpakai · ${pct}%`));isi.append(summary);
+ const head=el('div','','section-heading page-section-head');head.append(el('h3','Budget per kategori'),el('span','Sesuai kategori transaksi'));isi.append(head);
  const cards=el('div','','budget-list');
- Object.entries(per).sort((a,b)=>b[1]-a[1]).forEach(([cat,n])=>{
-  const row=el('div','','budget-row');
-  const icon=el('div',iconKategori(cat),'category-dot');icon.setAttribute('aria-label',`Kategori ${cat}`);icon.setAttribute('role','img');row.append(icon);
-  const body=el('div','','budget-row-main');body.append(el('b',cat),el('small',M.rupiah(n)));
-  const p=el('progress');p.max=db.budget||total||1;p.value=n;body.append(p);
-  row.append(body,el('b',M.rupiah(n),'budget-value'));cards.append(row);
+ const configured=categories.filter(c=>Number(db.budgetKategori[c]||0)>0);
+ if(!configured.length)cards.append(el('p','Belum ada budget kategori. Tambahkan anggaran melalui form di bawah.','budget-empty'));
+ configured.forEach(cat=>{
+  const limit=Number(db.budgetKategori[cat]||0),used=Number(spent[cat]||0),remain=limit-used,ratio=limit?Math.round(used/limit*100):0;
+  const row=el('div','','budget-row budget-category-card');
+  const icon=el('div',cat,'category-dot');row.append(icon);
+  const body=el('div','','budget-row-main');body.append(el('b',cat),el('small',`${M.rupiah(used)} terpakai dari ${M.rupiah(limit)}`));
+  const progress=el('progress');progress.max=limit;progress.value=Math.min(used,limit);progress.className=used>limit?'over-budget':'';body.append(progress);
+  body.append(el('small',used>limit?`Melebihi budget ${M.rupiah(used-limit)}`:`Sisa ${M.rupiah(remain)} · ${ratio}% terpakai`,'budget-category-status'));
+  const actions=el('div','','budget-category-actions');actions.append(el('b',M.rupiah(limit),'budget-value'));
+  actions.append(tombol('Ubah',()=>{category.value=cat;amount.value=limit;amount.focus();},'budget-edit-btn'));
+  actions.append(tombol('Hapus',()=>{if(confirm(`Hapus budget kategori ${cat}?`)){delete db.budgetKategori[cat];db.budget=Object.values(db.budgetKategori).reduce((a,v)=>a+Number(v||0),0);simpan();M.refresh();}},'budget-remove-btn'));
+  row.append(body,actions);cards.append(row);
  });
- if(!Object.keys(per).length)cards.append(el('p','Belum ada pengeluaran pada periode ini.'));
  isi.append(cards);
- const form=el('form','','budget-form');form.append(el('div','Atur batas pengeluaran','form-title'));
- const input=el('input');input.type='number';input.min=0;input.placeholder='Masukkan budget bulanan';input.value=db.budget||'';input.required=true;
- const btn=el('button','Simpan budget');btn.type='submit';form.append(input,btn);
- form.onsubmit=e=>{e.preventDefault();db.budget=Number(input.value);M.refresh();};isi.append(form);
- window.MiTa.showPageMode('budget');
+ const form=el('form','','budget-form budget-category-form');form.append(el('div','Atur budget kategori','form-title'));
+ const category=el('select');category.required=true;category.append(new Option('Pilih kategori transaksi',''));
+ categories.forEach(c=>category.append(new Option(c,c)));
+ const amount=el('input');amount.type='number';amount.min='1';amount.step='1';amount.placeholder='Batas budget (Rp)';amount.required=true;
+ const btn=el('button','Simpan budget');btn.type='submit';form.append(category,amount,btn);
+ form.onsubmit=e=>{e.preventDefault();const cat=category.value,val=Number(amount.value);if(!cat||!Number.isFinite(val)||val<=0)return;db.budgetKategori[cat]=val;db.budget=Object.values(db.budgetKategori).reduce((a,v)=>a+Number(v||0),0);simpan();M.refresh();};
+ isi.append(form);window.MiTa.showPageMode('budget');
 };
